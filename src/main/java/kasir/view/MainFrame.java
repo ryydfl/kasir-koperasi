@@ -31,8 +31,7 @@ public class MainFrame extends JFrame {
         // daftarkan("kasir", new KasirPanel());
         // daftarkan("riwayat", new RiwayatPanel());
         daftarkan("pelanggan", new PelangganPanel());
-        // TODO-HARI-3: aktifkan saat ProdukPanel di-commit
-        // daftarkan("produk", new ProdukPanel());
+        daftarkan("produk", new ProdukPanel());
         // TODO-HARI-5: aktifkan saat RekapPanel di-commit
         // daftarkan("rekap", new RekapPanel());
 
@@ -43,8 +42,7 @@ public class MainFrame extends JFrame {
         // transaksi.add(menu("Riwayat Transaksi", "riwayat"));
         JMenu master = new JMenu("Master Data");
         master.add(menu("Data Pelanggan", "pelanggan"));
-        // TODO-HARI-3: aktifkan saat ProdukPanel di-commit
-        // master.add(menu("Data Produk", "produk"));
+        master.add(menu("Data Produk", "produk"));
         // TODO-HARI-5: aktifkan saat RekapPanel di-commit
         // JMenu laporan = new JMenu("Laporan");
         // laporan.add(menu("Rekap Penjualan per Periode", "rekap"));
