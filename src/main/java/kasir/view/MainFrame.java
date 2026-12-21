@@ -27,19 +27,17 @@ public class MainFrame extends JFrame {
         super("Kasir Koperasi Mahasiswa");
         setDefaultCloseOperation(EXIT_ON_CLOSE);
 
-        // TODO-HARI-4: aktifkan saat KasirPanel dan RiwayatPanel di-commit
-        // daftarkan("kasir", new KasirPanel());
-        // daftarkan("riwayat", new RiwayatPanel());
+        daftarkan("kasir", new KasirPanel());
+        daftarkan("riwayat", new RiwayatPanel());
         daftarkan("pelanggan", new PelangganPanel());
         daftarkan("produk", new ProdukPanel());
         // TODO-HARI-5: aktifkan saat RekapPanel di-commit
         // daftarkan("rekap", new RekapPanel());
 
         JMenuBar bar = new JMenuBar();
-        // TODO-HARI-4: aktifkan saat KasirPanel dan RiwayatPanel di-commit
-        // JMenu transaksi = new JMenu("Transaksi");
-        // transaksi.add(menu("Kasir (Penjualan Baru)", "kasir"));
-        // transaksi.add(menu("Riwayat Transaksi", "riwayat"));
+        JMenu transaksi = new JMenu("Transaksi");
+        transaksi.add(menu("Kasir (Penjualan Baru)", "kasir"));
+        transaksi.add(menu("Riwayat Transaksi", "riwayat"));
         JMenu master = new JMenu("Master Data");
         master.add(menu("Data Pelanggan", "pelanggan"));
         master.add(menu("Data Produk", "produk"));
@@ -50,7 +48,7 @@ public class MainFrame extends JFrame {
         JMenuItem keluar = new JMenuItem("Logout");
         keluar.addActionListener(e -> logout());
         akun.add(keluar);
-        // bar.add(transaksi);
+        bar.add(transaksi);
         bar.add(master);
         // bar.add(laporan);
         bar.add(akun);
@@ -65,8 +63,7 @@ public class MainFrame extends JFrame {
         setMinimumSize(new Dimension(980, 640));
         setSize(1100, 700);
         setLocationRelativeTo(null);
-        // TODO-HARI-4: aktifkan kembali saat KasirPanel di-commit
-        // tampilkan("kasir");
+        tampilkan("kasir");
     }
 
     private void daftarkan(String nama, JPanel panel) {
