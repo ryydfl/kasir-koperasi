@@ -16,8 +16,7 @@ import kasir.model.Penjualan;
 import kasir.model.Petugas;
 import kasir.model.Pelanggan;
 import kasir.model.Produk;
-// TODO-HARI-5: aktifkan saat RekapPelanggan di-commit
-// import kasir.model.RekapPelanggan;
+import kasir.model.RekapPelanggan;
 import kasir.model.RiwayatPenjualan;
 import kasir.model.StatusPenjualan;
 import kasir.util.Koneksi;
@@ -172,50 +171,49 @@ public class PenjualanDao {
         return hasil;
     }
 
-    // TODO-HARI-5: aktifkan saat RekapPelanggan dan ReportService di-commit
-    // /**
-    //  * L2: rekap per pelanggan (hanya transaksi SELESAI) pada rentang tanggal.
-    //  * JOIN penjualan - detail_penjualan - pelanggan, agregasi COUNT/SUM/GROUP BY.
-    //  * Subquery menjumlahkan detail per transaksi dahulu agar pembulatan diskon
-    //  * sama dengan yang tampil di bukti transaksi.
-    //  */
-    // public List<RekapPelanggan> rekapPerPelanggan(LocalDate dari, LocalDate sampai) throws SQLException {
-    //     String sql =
-    //             "SELECT pl.nama, pl.jenis, "
-    //           + "       COUNT(*) AS jml_transaksi, "
-    //           + "       SUM(t.jml_item) AS jml_item, "
-    //           + "       SUM(t.total) AS total_belanja, "
-    //           + "       SUM(ROUND(t.total * t.diskon_persen / 100, 0)) AS total_diskon "
-    //           + "FROM ( "
-    //           + "    SELECT p.id, p.pelanggan_id, p.diskon_persen, "
-    //           + "           COUNT(d.id) AS jml_item, SUM(d.subtotal) AS total "
-    //           + "    FROM penjualan p "
-    //           + "    JOIN detail_penjualan d ON d.penjualan_id = p.id "
-    //           + "    WHERE p.status = 'SELESAI' AND CAST(p.tanggal AS DATE) BETWEEN ? AND ? "
-    //           + "    GROUP BY p.id, p.pelanggan_id, p.diskon_persen "
-    //           + ") t "
-    //           + "JOIN pelanggan pl ON pl.id = t.pelanggan_id "
-    //           + "GROUP BY pl.id, pl.nama, pl.jenis "
-    //           + "ORDER BY total_belanja DESC, pl.nama";
-    //     List<RekapPelanggan> hasil = new ArrayList<>();
-    //     try (Connection c = Koneksi.getConnection();
-    //          PreparedStatement ps = c.prepareStatement(sql)) {
-    //         ps.setDate(1, Date.valueOf(dari));
-    //         ps.setDate(2, Date.valueOf(sampai));
-    //         try (ResultSet rs = ps.executeQuery()) {
-    //             while (rs.next()) {
-    //                 hasil.add(new RekapPelanggan(
-    //                         rs.getString("nama"),
-    //                         rs.getString("jenis"),
-    //                         rs.getInt("jml_transaksi"),
-    //                         rs.getInt("jml_item"),
-    //                         rs.getLong("total_belanja"),
-    //                         rs.getLong("total_diskon")));
-    //             }
-    //         }
-    //     }
-    //     return hasil;
-    // }
+    /**
+     * L2: rekap per pelanggan (hanya transaksi SELESAI) pada rentang tanggal.
+     * JOIN penjualan - detail_penjualan - pelanggan, agregasi COUNT/SUM/GROUP BY.
+     * Subquery menjumlahkan detail per transaksi dahulu agar pembulatan diskon
+     * sama dengan yang tampil di bukti transaksi.
+     */
+    public List<RekapPelanggan> rekapPerPelanggan(LocalDate dari, LocalDate sampai) throws SQLException {
+        String sql =
+                "SELECT pl.nama, pl.jenis, "
+              + "       COUNT(*) AS jml_transaksi, "
+              + "       SUM(t.jml_item) AS jml_item, "
+              + "       SUM(t.total) AS total_belanja, "
+              + "       SUM(ROUND(t.total * t.diskon_persen / 100, 0)) AS total_diskon "
+              + "FROM ( "
+              + "    SELECT p.id, p.pelanggan_id, p.diskon_persen, "
+              + "           COUNT(d.id) AS jml_item, SUM(d.subtotal) AS total "
+              + "    FROM penjualan p "
+              + "    JOIN detail_penjualan d ON d.penjualan_id = p.id "
+              + "    WHERE p.status = 'SELESAI' AND CAST(p.tanggal AS DATE) BETWEEN ? AND ? "
+              + "    GROUP BY p.id, p.pelanggan_id, p.diskon_persen "
+              + ") t "
+              + "JOIN pelanggan pl ON pl.id = t.pelanggan_id "
+              + "GROUP BY pl.id, pl.nama, pl.jenis "
+              + "ORDER BY total_belanja DESC, pl.nama";
+        List<RekapPelanggan> hasil = new ArrayList<>();
+        try (Connection c = Koneksi.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setDate(1, Date.valueOf(dari));
+            ps.setDate(2, Date.valueOf(sampai));
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    hasil.add(new RekapPelanggan(
+                            rs.getString("nama"),
+                            rs.getString("jenis"),
+                            rs.getInt("jml_transaksi"),
+                            rs.getInt("jml_item"),
+                            rs.getLong("total_belanja"),
+                            rs.getLong("total_diskon")));
+                }
+            }
+        }
+        return hasil;
+    }
 
     // ------------------------------------------------------------------
     // Pemetaan

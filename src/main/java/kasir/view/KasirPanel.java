@@ -28,8 +28,7 @@ import kasir.model.Pelanggan;
 import kasir.model.Penjualan;
 import kasir.model.Produk;
 import kasir.service.PenjualanService;
-// TODO-HARI-5: aktifkan saat ReportService di-commit
-// import kasir.service.ReportService;
+import kasir.service.ReportService;
 import kasir.util.Format;
 import kasir.util.Session;
 import kasir.util.Validasi;
@@ -41,8 +40,7 @@ class KasirPanel extends JPanel implements Refreshable {
     private final ProdukDao produkDao = new ProdukDao();
     private final PenjualanDao penjualanDao = new PenjualanDao();
     private final PenjualanService service = new PenjualanService();
-    // TODO-HARI-5: aktifkan saat ReportService di-commit
-    // private final ReportService laporan = new ReportService();
+    private final ReportService laporan = new ReportService();
 
     private final JComboBox<Pelanggan> cmbPelanggan = new JComboBox<>();
     private final JComboBox<Produk> cmbProduk = new JComboBox<>();
@@ -268,27 +266,25 @@ class KasirPanel extends JPanel implements Refreshable {
             return;
         }
 
-        // TODO-HARI-5: aktifkan saat ReportPreviewDialog dan ReportService di-commit
-        // String nomor = draft.getNomor();
-        // int pilihan = JOptionPane.showConfirmDialog(this,
-        //         "Transaksi " + nomor + " berhasil disimpan.\nTotal bayar: "
-        //                 + Format.rupiah(draft.getTotalBayar()) + "\n\nTampilkan bukti transaksi?",
-        //         "Berhasil", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE);
+        String nomor = draft.getNomor();
+        int pilihan = JOptionPane.showConfirmDialog(this,
+                "Transaksi " + nomor + " berhasil disimpan.\nTotal bayar: "
+                        + Format.rupiah(draft.getTotalBayar()) + "\n\nTampilkan bukti transaksi?",
+                "Berhasil", JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE);
         muatPilihan();      // stok produk sudah berubah
         mulaiBaru();
-        // if (pilihan == JOptionPane.YES_OPTION) {
-        //     tampilkanBukti(nomor);
-        // }
+        if (pilihan == JOptionPane.YES_OPTION) {
+            tampilkanBukti(nomor);
+        }
     }
 
-    // TODO-HARI-5: aktifkan saat ReportService dan ReportPreviewDialog di-commit
-    // private void tampilkanBukti(String nomor) {
-    //     try {
-    //         Penjualan p = penjualanDao.cariByNomor(nomor);
-    //         ReportPreviewDialog.tampilkan(this, "Bukti " + nomor, laporan.buktiHtml(p), nomor,
-    //                 tujuan -> laporan.eksporBuktiPdf(p, tujuan));
-    //     } catch (SQLException e) {
-    //         UiUtil.tampilkan(this, e);
-    //     }
-    // }
+    private void tampilkanBukti(String nomor) {
+        try {
+            Penjualan p = penjualanDao.cariByNomor(nomor);
+            ReportPreviewDialog.tampilkan(this, "Bukti " + nomor, laporan.buktiHtml(p), nomor,
+                    tujuan -> laporan.eksporBuktiPdf(p, tujuan));
+        } catch (SQLException e) {
+            UiUtil.tampilkan(this, e);
+        }
+    }
 }

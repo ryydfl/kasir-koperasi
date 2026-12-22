@@ -23,8 +23,7 @@ import kasir.model.Penjualan;
 import kasir.model.RiwayatPenjualan;
 import kasir.model.StatusPenjualan;
 import kasir.service.PenjualanService;
-// TODO-HARI-5: aktifkan saat ReportService di-commit
-// import kasir.service.ReportService;
+import kasir.service.ReportService;
 import kasir.util.Format;
 import kasir.util.Validasi;
 
@@ -33,8 +32,7 @@ class RiwayatPanel extends JPanel implements Refreshable {
 
     private final PenjualanDao dao = new PenjualanDao();
     private final PenjualanService service = new PenjualanService();
-    // TODO-HARI-5: aktifkan saat ReportService di-commit
-    // private final ReportService laporan = new ReportService();
+    private final ReportService laporan = new ReportService();
 
     private final JComboBox<String> cmbStatus = new JComboBox<>(new String[] {"SEMUA", "SELESAI", "BATAL"});
     private final JTextField txtDari = new JTextField(9);
@@ -70,14 +68,13 @@ class RiwayatPanel extends JPanel implements Refreshable {
         tabel.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         UiUtil.rataKanan(tabel, 4, 5, 6);
 
-        // TODO-HARI-5: aktifkan saat ReportPreviewDialog dan ReportService di-commit
-        // JButton btnBukti = new JButton("Lihat Bukti / Cetak");
+        JButton btnBukti = new JButton("Lihat Bukti / Cetak");
         JButton btnBatal = new JButton("Batalkan Transaksi");
-        // btnBukti.addActionListener(e -> lihatBukti());
+        btnBukti.addActionListener(e -> lihatBukti());
         btnBatal.addActionListener(e -> batalkan());
         JPanel tombol = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         tombol.add(lblRingkas);
-        // tombol.add(btnBukti);
+        tombol.add(btnBukti);
         tombol.add(btnBatal);
 
         add(filter, BorderLayout.NORTH);
@@ -128,24 +125,23 @@ class RiwayatPanel extends JPanel implements Refreshable {
         return (String) model.getValueAt(baris, 0);
     }
 
-    // TODO-HARI-5: aktifkan saat ReportService dan ReportPreviewDialog di-commit
-    // private void lihatBukti() {
-    //     String nomor = nomorTerpilih();
-    //     if (nomor == null) {
-    //         return;
-    //     }
-    //     try {
-    //         Penjualan p = dao.cariByNomor(nomor);
-    //         if (p == null) {
-    //             UiUtil.peringatan(this, "Transaksi tidak ditemukan");
-    //             return;
-    //         }
-    //         ReportPreviewDialog.tampilkan(this, "Bukti " + nomor, laporan.buktiHtml(p), nomor,
-    //                 tujuan -> laporan.eksporBuktiPdf(p, tujuan));
-    //     } catch (SQLException e) {
-    //         UiUtil.tampilkan(this, e);
-    //     }
-    // }
+    private void lihatBukti() {
+        String nomor = nomorTerpilih();
+        if (nomor == null) {
+            return;
+        }
+        try {
+            Penjualan p = dao.cariByNomor(nomor);
+            if (p == null) {
+                UiUtil.peringatan(this, "Transaksi tidak ditemukan");
+                return;
+            }
+            ReportPreviewDialog.tampilkan(this, "Bukti " + nomor, laporan.buktiHtml(p), nomor,
+                    tujuan -> laporan.eksporBuktiPdf(p, tujuan));
+        } catch (SQLException e) {
+            UiUtil.tampilkan(this, e);
+        }
+    }
 
     private void batalkan() {
         String nomor = nomorTerpilih();
